@@ -50,6 +50,7 @@ Guidance:
 - **Array-rendered content** (paragraphs split from one string, mapped list items): tag the **wrapper**, not each child. See `AboutSplit.tsx` (`about-body`).
 - **Never nest an editable inside a `text` or `plain` editable** (**rule 4**, error): the outer one writes `innerHTML` and wipes the inner one. A `bg-image` or `image` container holding editable text is fine.
 - **Key every image** (**rule 5**, warn): an unkeyed `<img>`/`<Image>` is invisible to the AI and unavailable to generated sections. Images inside an `image`/`bg-image`/`icon` editable are exempt.
+- **Only the first screen loads eagerly** (**rule 26**, warn): the hero image gets `priority` (or `fetchpriority="high"`); every plain `<img>` outside the hero, navbar and logo carries `loading="lazy"`, placeholders included, because the bridge keeps a lazy image lazy when it swaps in the owner's photo. A hero carousel renders only its first slide's image (and no thumbnail images) until the window `load` event: stacked slides sit in the viewport, so `loading="lazy"` never holds them back (serene-oasis `HeroGallery`).
 - Do not rely on inline `style` on the editable element for text content; the editor saves and restores `innerHTML`. CSS classes are fine. Inline `text-align` **inside** an editable is a special case: the owner's own toolbar alignment is stored that way, and it deliberately outranks anything the style store writes above it (whoever aligned last wins). So an AI alignment ask CLEARS the inline `text-align` under the nodes it targets, as a one-time content edit. Align text with a class, not an inline style inside an editable, or a prompt may strip it.
 - Editables the bridge owns inside a React component that re-renders (state, timers, animation frames) get reset by React. Memoize the element (`useMemo`) or keep it out of the re-rendering subtree. (`ai-rerender-wipes-editables`, warn.)
 
@@ -322,6 +323,7 @@ Dual-purpose attributes you **do** author, for their documented purpose only: `d
 | 23 | Href-keyed link in a non-chrome file with no role (non-social) | error |
 | 24 | Carousel: no `'use client'`, no `{...bind}`, duplicate key / missing slide marker, `.slice` cap, `next/image` without `unoptimized`, incomplete manual container | error / warn |
 | 25 | No `sitePagesMiddleware` in `src/middleware.ts`; no `[...page]` catch-all calling `renderCatchAllPage`; catch-all importing through `@/` | error |
+| 26 | Plain `<img>` outside hero/navbar/header/logo files with no `loading` | warn |
 
 AI review rules (advisory; `warn` or `info`):
 
