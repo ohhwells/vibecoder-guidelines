@@ -31,6 +31,9 @@ export const RESERVED_ATTRS = [
   'data-ohw-item-clone',
   'data-ohw-item-removed',
   'data-ohw-item-surface',
+  // Blocks added from the block panel (section-blocks.ts).
+  'data-ohw-section-blocks',
+  'data-ohw-section-block',
 ]
 
 /** Bridge-written attribute families — reserved by prefix (section-styles.ts, form-fields.ts, forms.ts). */
