@@ -37,8 +37,13 @@ export const RESERVED_ATTRS = [
   'data-ohw-section-block-buttons',
   'data-ohw-section-block-sources',
   'data-ohw-section-block-flow',
-  'data-ohw-section-block-accordion',
   'data-ohw-section-block-schedule',
+  'data-ohw-section-block-embed',
+  'data-ohw-embed-block',
+  'data-ohw-embed-key',
+  'data-ohw-embed-empty',
+  // The slot the block inserter opens in the page while the panel picks a block.
+  'data-ohw-block-slot',
 ]
 
 /** Bridge-written attribute families — reserved by prefix (section-styles.ts, form-fields.ts, forms.ts). */
