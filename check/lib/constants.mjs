@@ -37,6 +37,8 @@ export const RESERVED_ATTRS = [
   'data-ohw-section-block-buttons',
   'data-ohw-section-block-sources',
   'data-ohw-section-block-flow',
+  'data-ohw-section-block-accordion',
+  'data-ohw-section-block-schedule',
 ]
 
 /** Bridge-written attribute families — reserved by prefix (section-styles.ts, form-fields.ts, forms.ts). */
