@@ -273,6 +273,7 @@ Copy both files from the starter as they are (**rule 27**, warn). How they work,
 
 - **Products come from the site, not the template.** The owner adds them in the editor's Shop panel. Never put products, prices or a cart in `src/content/`.
 - **The look comes from your brand tokens (§8).** The shop reads `--brand-text`, `--brand-primary`, `--brand-background`, `--brand-surface`, `--brand-border`, `--brand-font-heading`, `--brand-font-body`, falling back to `--color-*`, `--font-display`/`--font-heading` and `--radius-*`. Its buttons carry `btn btn--primary`, so a template `.btn--primary` style and the owner's Brand button settings apply. Its own rules have zero specificity: style them from your CSS if you must, never with `!important`.
+- **The shop has no hero.** Shop and product pages open on the page background. If your navbar overlays a dark hero with light text, give it its dark-text (or solid) style on `/shop` and `/shop/*`, or it disappears there.
 - **The shop's title and intro are editable** (`shop-title`, `shop-intro`). Don't reuse those keys elsewhere (rule 2).
 - **Don't build a shop page of your own** next to these routes. A template with a genuinely custom shop keeps it, and then must not also copy the starter routes.
 
