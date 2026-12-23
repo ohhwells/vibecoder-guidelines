@@ -2,7 +2,7 @@
 
 Rule numbers (e.g. **rule 9**) refer to the checker in `check/rules/`. "Error" fails CI; "warn" is reported but passes. The AI review rule ids (`ai-*`) refer to `check/ai/rules/`.
 
-Contents: [Architecture](#1-architecture) · [Editables](#2-editable-elements) · [Keys](#3-keys) · [Sections](#4-sections) · [Links & roles](#5-links-and-roles) · [Chrome](#6-navbar-and-footer-chrome) · [Socials](#7-socials) · [Brand tokens](#8-brand-and-colour-tokens) · [Forms](#9-forms) · [Maps](#10-maps) · [Carousels](#11-carousels) · [Other modes](#12-video-icons-multi-state-scheduling) · [Blog post cards](#13-blog-post-cards) · [Reserved](#14-reserved-namespace-never-author) · [Plumbing](#15-plumbing) · [Rule index](#16-rule-index)
+Contents: [Architecture](#1-architecture) · [Editables](#2-editable-elements) · [Keys](#3-keys) · [Sections](#4-sections) · [Links & roles](#5-links-and-roles) · [Chrome](#6-navbar-and-footer-chrome) · [Socials](#7-socials) · [Brand tokens](#8-brand-and-colour-tokens) · [Forms](#9-forms) · [Maps](#10-maps) · [Carousels](#11-carousels) · [Other modes](#12-video-icons-multi-state-scheduling) · [Blog post cards](#13-blog-post-cards) · [Shop](#14-shop) · [Reserved](#15-reserved-namespace-never-author) · [Plumbing](#16-plumbing) · [Rule index](#17-rule-index)
 
 ---
 
@@ -262,7 +262,23 @@ A card that previews a post (a blog, insights or articles item) is **not its own
 
 ---
 
-## 14. Reserved namespace — never author
+## 14. Shop
+
+The Shop pages are built once, in the bridge, and every template shows them in its own look. A template does not design or build a shop. It adds two small routes, which the starter already ships:
+
+- `src/app/shop/page.tsx` renders `<ShopPage title="Shop" intro="…" />` from `@ohhwells/bridge`. Export `metadata` through `buildMetadata` with `path: '/shop'`.
+- `src/app/shop/[slug]/page.tsx` renders `<ProductPage slug={params.slug} />`, with `generateMetadata` building the title from the slug (the product itself loads in the browser).
+
+Copy both files from the starter as they are (**rule 27**, warn). How they work, so you don't fight them:
+
+- **Products come from the site, not the template.** The owner adds them in the editor's Shop panel. Never put products, prices or a cart in `src/content/`.
+- **The look comes from your brand tokens (§8).** The shop reads `--brand-text`, `--brand-primary`, `--brand-background`, `--brand-surface`, `--brand-border`, `--brand-font-heading`, `--brand-font-body`, falling back to `--color-*`, `--font-display`/`--font-heading` and `--radius-*`. Its buttons carry `btn btn--primary`, so a template `.btn--primary` style and the owner's Brand button settings apply. Its own rules have zero specificity: style them from your CSS if you must, never with `!important`.
+- **The shop's title and intro are editable** (`shop-title`, `shop-intro`). Don't reuse those keys elsewhere (rule 2).
+- **Don't build a shop page of your own** next to these routes. A template with a genuinely custom shop keeps it, and then must not also copy the starter routes.
+
+---
+
+## 15. Reserved namespace — never author
 
 **Rule 17** (error) flags all of these:
 
@@ -274,7 +290,7 @@ Dual-purpose attributes you **do** author, for their documented purpose only: `d
 
 ---
 
-## 15. Plumbing
+## 16. Plumbing
 
 **Rule 18** on `src/app/layout.tsx`: the file exists (error); it loads the bridge styles via `import '@ohhwells/bridge/styles'` or a synced static `ohhwells-bridge.css` link (error); `<OhhwellsBridge />` is wrapped in `<Suspense>` (error); the `#ohw-loader` first-paint loader is present (warn).
 
@@ -294,7 +310,7 @@ Dual-purpose attributes you **do** author, for their documented purpose only: `d
 
 ---
 
-## 16. Rule index
+## 17. Rule index
 
 | # | Checks | Level |
 |---|---|---|
@@ -324,6 +340,7 @@ Dual-purpose attributes you **do** author, for their documented purpose only: `d
 | 24 | Carousel: no `'use client'`, no `{...bind}`, duplicate key / missing slide marker, `.slice` cap, `next/image` without `unoptimized`, incomplete manual container | error / warn |
 | 25 | No `sitePagesMiddleware` in `src/middleware.ts`; no `[...page]` catch-all calling `renderCatchAllPage`; catch-all importing through `@/` | error |
 | 26 | Plain `<img>` outside hero/navbar/header/logo files with no `loading` | warn |
+| 27 | No `src/app/shop/page.tsx`; a `ShopPage` route without a `shop/[slug]` route rendering `ProductPage` (a custom shop is skipped) | warn |
 
 AI review rules (advisory; `warn` or `info`):
 
