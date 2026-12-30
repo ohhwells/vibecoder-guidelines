@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import {
+  NavCartButton,
   OhwLink,
   OhwSlot,
   useOhwNavItems,
@@ -113,6 +114,7 @@ export function Navbar({ items, logo, ctaButton }: NavbarProps) {
             </div>
           ))}
 
+          <NavCartButton className="navbar__cart navbar__cart--desktop" />
           {ctaButton && (
             <OhwLink
               href={ctaButton.href}
@@ -129,6 +131,7 @@ export function Navbar({ items, logo, ctaButton }: NavbarProps) {
           )}
         </nav>
 
+        <NavCartButton className="navbar__cart navbar__cart--mobile" />
         <button
           className="navbar__hamburger"
           onClick={() => setMobileOpen(!mobileOpen)}
