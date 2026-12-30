@@ -491,10 +491,3 @@ html[data-ohw-nav-dragging-root] .navbar__dropdown {
     display: block;
   }
 }
-
-/* Nav cart: one sits in the desktop links row, one next to the hamburger. */
-.navbar__cart.navbar__cart--mobile { display: none; }
-@media (max-width: 768px) {
-  .navbar__cart.navbar__cart--desktop { display: none; }
-  .navbar__cart.navbar__cart--mobile { display: inline-flex; }
-}
