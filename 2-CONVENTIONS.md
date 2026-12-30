@@ -277,6 +277,8 @@ Copy both files from the starter as they are (**rule 27**, warn). How they work,
 - **The look comes from your brand tokens (§8).** The shop reads `--brand-text`, `--brand-primary`, `--brand-background`, `--brand-surface`, `--brand-border`, `--brand-font-heading`, `--brand-font-body`, falling back to `--color-*`, `--font-display`/`--font-heading` and `--radius-*`. Its buttons carry `btn btn--primary`, so a template `.btn--primary` style and the owner's Brand button settings apply. Its own rules have zero specificity: style them from your CSS if you must, never with `!important`.
 - **The shop has no hero.** Shop and product pages open on the page background. If your navbar overlays a dark hero with light text, give it its dark-text (or solid) style on `/shop` and `/shop/*`, or it disappears there.
 - **The nav carries the cart.** Render `<NavCartButton />` from `@ohhwells/bridge` twice in the navbar: in the desktop actions just before the CTA, and next to the hamburger outside the mobile menu (class `navbar__cart navbar__cart--desktop` / `--mobile`, shown and hidden at your hamburger breakpoint). It shows the item count, opens the cart drawer on any page, and hides itself on sites with no products. It takes the nav's text colour; style it from your CSS, never restyle its internals. Checkout lives at `/shop/checkout`, served by your `shop/[slug]` route, so don't add a `checkout` page.
+- **The product route renders any slug.** The editor previews a product on its page while the owner types, and an unsaved one at `/shop/__new`. Don't add `generateStaticParams`, `dynamicParams = false` or `notFound()` to `shop/[slug]`: `ProductPage` already shows its own "not in the shop" state.
+- **The nav gets its Shop link from the editor.** Whenever the site is opened in the editor, the bridge adds a Shop link through the starter's nav keys (§6) if the site has products, and takes it out again once it has none (it marks its own link with `__ohw_shop_nav`). A link the template or the owner put at `/shop` is left alone, and a link the owner deleted is not added back. Only hardcode a Shop link in a shop-first template.
 - **The shop's title and intro are editable** (`shop-title`, `shop-intro`). Don't reuse those keys elsewhere (rule 2).
 - **Don't build a shop page of your own** next to these routes. A template with a genuinely custom shop keeps it, and then must not also copy the starter routes.
 
@@ -450,7 +452,7 @@ export function generateMetadata() {
 | 24 | Carousel: no `'use client'`, no `{...bind}`, duplicate key / missing slide marker, `.slice` cap, `next/image` without `unoptimized`, incomplete manual container | error / warn |
 | 25 | No `sitePagesMiddleware` in `src/middleware.ts`; no `[...page]` catch-all calling `renderCatchAllPage`; catch-all importing through `@/` | error |
 | 26 | Plain `<img>` outside hero/navbar/header/logo files with no `loading` | warn |
-| 27 | No `src/app/shop/page.tsx`; a `ShopPage` route without a `shop/[slug]` route rendering `ProductPage`, or with no `<NavCartButton />` in the nav (a custom shop is skipped) | warn |
+| 27 | No `src/app/shop/page.tsx`; a `ShopPage` route without a `shop/[slug]` route rendering `ProductPage` for any slug, or with no `<NavCartButton />` in the nav (a custom shop is skipped) | warn |
 
 AI review rules (advisory; `warn` or `info`):
 
