@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import {
-  NavCartButton,
   OhwLink,
   OhwSlot,
   useOhwNavItems,
@@ -12,6 +11,7 @@ import type { NavItem, LogoConfig } from "@/types/content";
 import { Wordmark, usePublishedLogo } from "@/components/layout/Wordmark";
 import { MobileMenu } from "./MobileMenu";
 import { NavDropdownTemplate } from "./NavDropdownTemplate";
+import { NavCartButton } from "@ohhwells/bridge";
 
 interface NavbarProps {
   items: NavItem[];
