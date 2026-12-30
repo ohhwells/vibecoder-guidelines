@@ -1,11 +1,7 @@
-import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/constants';
+import type { MetadataRoute } from "next";
+import { siteSitemap } from "@ohhwells/bridge/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: SITE_URL, lastModified: new Date(), changeFrequency: 'monthly', priority: 1 },
-    { url: `${SITE_URL}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/services`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
-  ];
+// The site's own page list (renames, added and deleted pages) on the host serving it.
+export default function sitemap(): Promise<MetadataRoute.Sitemap> {
+  return siteSitemap(["/", "/about", "/services", "/contact"]);
 }

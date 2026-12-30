@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import type { NavItem } from '@/types/content';
-import { NavDropdownTemplate } from './NavDropdownTemplate';
+import { OhwLink, OhwSlot, useOhwNavItems } from "@ohhwells/bridge";
+import type { NavItem } from "@/types/content";
+import { NavDropdownTemplate } from "./NavDropdownTemplate";
 
 interface MobileMenuProps {
   items: NavItem[];
@@ -11,24 +11,13 @@ interface MobileMenuProps {
   onClose: () => void;
 }
 
-function assignNavIndices(items: NavItem[]): Array<{
-  item: NavItem;
-  index: number;
-  children: Array<{ item: NavItem; index: number }>;
-}> {
-  let next = 0;
-  return items.map((item) => {
-    const index = next++;
-    const children = (item.children ?? []).map((child) => ({
-      item: child,
-      index: next++,
-    }));
-    return { item, index, children };
-  });
-}
-
-export function MobileMenu({ items, ctaButton, open, onClose }: MobileMenuProps) {
-  const indexed = assignNavIndices(items);
+export function MobileMenu({
+  items,
+  ctaButton,
+  open,
+  onClose,
+}: MobileMenuProps) {
+  const navItems = useOhwNavItems(items);
 
   return (
     <div
@@ -47,47 +36,51 @@ export function MobileMenu({ items, ctaButton, open, onClose }: MobileMenuProps)
         caretClassName="mobile-menu__caret"
       />
       <nav className="mobile-menu__nav">
-        {indexed.map(({ item, index, children }) => (
+        {navItems.map((item) => (
           <div
-            key={`mobile-group-${index}`}
+            key={`mobile-group-${item.index}`}
             className="mobile-menu__group"
             data-ohw-nav-group=""
             data-ohw-nav-open="click"
           >
-            <Link
+            <OhwLink
               href={item.href}
-              data-ohw-href-key={`nav-${index}-href`}
+              ohwHrefKey={item.hrefKey}
+              data-ohw-href-key={item.hrefKey}
               className="mobile-menu__link"
               onClick={onClose}
             >
-              <span data-ohw-editable="text" data-ohw-key={`nav-${index}-label`}>
-                {item.label}
+              <span data-ohw-editable="text" data-ohw-key={item.labelKey}>
+                <OhwSlot k={item.labelKey}>{item.label}</OhwSlot>
               </span>
-              <span className="mobile-menu__caret" data-ohw-nav-caret="" aria-hidden="true" />
-            </Link>
+              <span
+                className="mobile-menu__caret"
+                data-ohw-nav-caret=""
+                aria-hidden="true"
+              />
+            </OhwLink>
             <div className="mobile-menu__dropdown" data-ohw-nav-children="">
-              {children.map(({ item: child, index: childIndex }) => (
-                <Link
-                  key={`mobile-child-${childIndex}`}
+              {item.children.map((child) => (
+                <OhwLink
+                  key={`mobile-child-${child.index}`}
                   href={child.href}
-                  data-ohw-href-key={`nav-${childIndex}-href`}
+                  ohwHrefKey={child.hrefKey}
+                  data-ohw-href-key={child.hrefKey}
                   className="mobile-menu__dropdown-link"
                   onClick={onClose}
                 >
-                  <span
-                    data-ohw-editable="text"
-                    data-ohw-key={`nav-${childIndex}-label`}
-                  >
-                    {child.label}
+                  <span data-ohw-editable="text" data-ohw-key={child.labelKey}>
+                    <OhwSlot k={child.labelKey}>{child.label}</OhwSlot>
                   </span>
-                </Link>
+                </OhwLink>
               ))}
             </div>
           </div>
         ))}
         {ctaButton && (
-          <Link
+          <OhwLink
             href={ctaButton.href}
+            ohwHrefKey="nav-cta-href"
             data-ohw-href-key="nav-cta-href"
             data-ohw-role="navbar-button"
             data-ohw-drag-disabled="true"
@@ -95,9 +88,9 @@ export function MobileMenu({ items, ctaButton, open, onClose }: MobileMenuProps)
             onClick={onClose}
           >
             <span data-ohw-editable="text" data-ohw-key="nav-cta-label">
-              {ctaButton.label}
+              <OhwSlot k="nav-cta-label">{ctaButton.label}</OhwSlot>
             </span>
-          </Link>
+          </OhwLink>
         )}
       </nav>
     </div>

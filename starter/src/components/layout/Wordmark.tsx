@@ -1,3 +1,6 @@
+"use client";
+
+import { useOhwLogo } from "@ohhwells/bridge";
 import type { LogoConfig } from "@/types/content";
 import { PLACEHOLDER_BUSINESS_NAME } from "@/types/content";
 
@@ -16,6 +19,16 @@ export function resolveLogoWordmark(logo: LogoConfig): {
   };
 }
 
+/** The published logo (wordmark, uploaded image, placeholder state) over the template's own. */
+export function usePublishedLogo(logo: LogoConfig) {
+  const wordmark = resolveLogoWordmark(logo);
+  return useOhwLogo({
+    text: wordmark.text,
+    image: logo.image,
+    isPlaceholder: wordmark.isPlaceholder,
+  });
+}
+
 type WordmarkProps = {
   logo: LogoConfig;
   height?: number;
@@ -27,9 +40,9 @@ type WordmarkProps = {
 /**
  * Site logo mark.
  *
- * Uploaded logos are applied by the bridge (`nav-logo-image` / `footer-logo`).
- * Visibility is CSS-driven via `:has(img[src])` so React re-renders don't wipe
- * the bridge's show-image / hide-wordmark state.
+ * The published logo is server-rendered; the bridge re-applies the same values after hydration
+ * (`nav-logo-image` / `footer-logo`). Visibility is CSS-driven via `:has(img[src])` so React
+ * re-renders don't wipe the bridge's show-image / hide-wordmark state.
  */
 export function Wordmark({
   logo,
@@ -37,20 +50,20 @@ export function Wordmark({
   variant = "nav",
   className,
 }: WordmarkProps) {
-  const wordmark = resolveLogoWordmark(logo);
+  const published = usePublishedLogo(logo);
   const imageKey = variant === "nav" ? "nav-logo-image" : "footer-logo";
   const textKey = variant === "nav" ? "nav-logo-text" : "footer-logo-text";
-  const hasStaticImage = Boolean(logo.image?.trim());
+  const image = variant === "nav" ? published.navImage : published.footerImage;
 
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- bridge sets src for uploaded logos */}
       <img
         className={className}
-        alt={wordmark.text}
+        alt={published.alt}
         data-ohw-editable="image"
         data-ohw-key={imageKey}
-        {...(hasStaticImage ? { src: logo.image } : {})}
+        {...(image ? { src: image } : {})}
         style={{
           // Size comes from CSS (globals) + bridge vars on the logo root.
           ["--ohw-logo-default" as string]: `${height}px`,
@@ -59,7 +72,7 @@ export function Wordmark({
         }}
       />
       <span
-        className={hasStaticImage ? undefined : className}
+        className={image ? undefined : className}
         data-ohw-editable="plain"
         data-ohw-key={textKey}
         data-ohw-wordmark=""
@@ -68,7 +81,7 @@ export function Wordmark({
           whiteSpace: "nowrap",
         }}
       >
-        {wordmark.text}
+        {published.text}
       </span>
     </>
   );

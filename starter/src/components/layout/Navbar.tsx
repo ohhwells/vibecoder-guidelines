@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import {
+  OhwLink,
+  OhwSlot,
+  useOhwNavItems,
+  useServerSlot,
+} from "@ohhwells/bridge";
 import type { NavItem, LogoConfig } from "@/types/content";
-import { Wordmark, resolveLogoWordmark } from "@/components/layout/Wordmark";
+import { Wordmark, usePublishedLogo } from "@/components/layout/Wordmark";
 import { MobileMenu } from "./MobileMenu";
 import { NavDropdownTemplate } from "./NavDropdownTemplate";
 
@@ -11,22 +16,6 @@ interface NavbarProps {
   items: NavItem[];
   logo: LogoConfig;
   ctaButton?: { label: string; href: string };
-}
-
-function assignNavIndices(items: NavItem[]): Array<{
-  item: NavItem;
-  index: number;
-  children: Array<{ item: NavItem; index: number }>;
-}> {
-  let next = 0;
-  return items.map((item) => {
-    const index = next++;
-    const children = (item.children ?? []).map((child) => ({
-      item: child,
-      index: next++,
-    }));
-    return { item, index, children };
-  });
 }
 
 export function Navbar({ items, logo, ctaButton }: NavbarProps) {
@@ -45,8 +34,10 @@ export function Navbar({ items, logo, ctaButton }: NavbarProps) {
     window.dispatchEvent(new Event("resize"));
   }, [mobileOpen]);
 
-  const indexed = assignNavIndices(items);
-  const wordmark = resolveLogoWordmark(logo);
+  // Published order, nesting, added and deleted items (OHH-1024); template items in the editor.
+  const navItems = useOhwNavItems(items);
+  const published = usePublishedLogo(logo);
+  const logoHref = useServerSlot("nav-logo-href", "/");
 
   return (
     <header
@@ -58,11 +49,11 @@ export function Navbar({ items, logo, ctaButton }: NavbarProps) {
     >
       <div className="navbar__inner">
         <a
-          href="/"
+          href={logoHref}
           className="navbar__logo"
           data-ohw-role="logo"
           data-ohw-href-key="nav-logo-href"
-          {...(wordmark.isPlaceholder ? { "data-ohw-placeholder": "" } : {})}
+          {...(published.isPlaceholder ? { "data-ohw-placeholder": "" } : {})}
         >
           <Wordmark logo={logo} variant="nav" height={28} />
         </a>
@@ -79,55 +70,62 @@ export function Navbar({ items, logo, ctaButton }: NavbarProps) {
             childLinkClassName="navbar__dropdown-link"
           />
 
-          {indexed.map(({ item, index, children }) => (
+          {navItems.map((item) => (
             <div
-              key={`nav-group-${index}`}
+              key={`nav-group-${item.index}`}
               className="navbar__group"
               data-ohw-nav-group=""
               data-ohw-nav-open="click"
             >
-              <Link
+              <OhwLink
                 href={item.href}
-                data-ohw-href-key={`nav-${index}-href`}
+                ohwHrefKey={item.hrefKey}
+                data-ohw-href-key={item.hrefKey}
                 className="navbar__link"
               >
-                <span data-ohw-editable="text" data-ohw-key={`nav-${index}-label`}>
-                  {item.label}
+                <span data-ohw-editable="text" data-ohw-key={item.labelKey}>
+                  <OhwSlot k={item.labelKey}>{item.label}</OhwSlot>
                 </span>
-                <span className="navbar__caret" data-ohw-nav-caret="" aria-hidden="true" />
-              </Link>
+                <span
+                  className="navbar__caret"
+                  data-ohw-nav-caret=""
+                  aria-hidden="true"
+                />
+              </OhwLink>
               <div className="navbar__dropdown" data-ohw-nav-children="">
-                {children.map(({ item: child, index: childIndex }) => (
-                  <Link
-                    key={`nav-child-${childIndex}`}
+                {item.children.map((child) => (
+                  <OhwLink
+                    key={`nav-child-${child.index}`}
                     href={child.href}
-                    data-ohw-href-key={`nav-${childIndex}-href`}
+                    ohwHrefKey={child.hrefKey}
+                    data-ohw-href-key={child.hrefKey}
                     className="navbar__dropdown-link"
                   >
                     <span
                       data-ohw-editable="text"
-                      data-ohw-key={`nav-${childIndex}-label`}
+                      data-ohw-key={child.labelKey}
                     >
-                      {child.label}
+                      <OhwSlot k={child.labelKey}>{child.label}</OhwSlot>
                     </span>
-                  </Link>
+                  </OhwLink>
                 ))}
               </div>
             </div>
           ))}
 
           {ctaButton && (
-            <Link
+            <OhwLink
               href={ctaButton.href}
+              ohwHrefKey="nav-cta-href"
               data-ohw-href-key="nav-cta-href"
               data-ohw-role="navbar-button"
               data-ohw-drag-disabled="true"
               className="navbar__cta btn--primary"
             >
               <span data-ohw-editable="text" data-ohw-key="nav-cta-label">
-                {ctaButton.label}
+                <OhwSlot k="nav-cta-label">{ctaButton.label}</OhwSlot>
               </span>
-            </Link>
+            </OhwLink>
           )}
         </nav>
 

@@ -1,16 +1,15 @@
-import { Container } from '@/components/layout/Container';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import type { ContactCenteredContent } from './ContactCentered.types';
-import './ContactCentered.styles.css';
-
+import { Container } from "@/components/layout/Container";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import type { ContactCenteredContent } from "./ContactCentered.types";
+import "./ContactCentered.styles.css";
+import { OhwSlot } from "@ohhwells/bridge";
 interface ContactCenteredProps {
   content: ContactCenteredContent;
   /** Identity of this placement, unique per page. The editor keys a section's style overrides,
    *  reorder and delete by it, so two pages sharing one id read as a single section (OHH-772). */
   sectionId: string;
 }
-
 export function ContactCentered({ content, sectionId }: ContactCenteredProps) {
   return (
     <section
@@ -26,7 +25,7 @@ export function ContactCentered({ content, sectionId }: ContactCenteredProps) {
             data-ohw-key="contact-heading"
             data-ohw-max-length="80"
           >
-            {content.heading}
+            <OhwSlot k="contact-heading">{content.heading}</OhwSlot>
           </h1>
           {content.subheading && (
             <p
@@ -35,13 +34,17 @@ export function ContactCentered({ content, sectionId }: ContactCenteredProps) {
               data-ohw-key="contact-subheading"
               data-ohw-max-length="160"
             >
-              {content.subheading}
+              <OhwSlot k="contact-subheading">{content.subheading}</OhwSlot>
             </p>
           )}
         </div>
 
         {/* Tag and keys only — the endpoint and submit logic arrive with the bridge (OHH-490). */}
-        <form data-ohw-editable="form" data-ohw-key="contact-form" className="contact-centered__form">
+        <form
+          data-ohw-editable="form"
+          data-ohw-key="contact-form"
+          className="contact-centered__form"
+        >
           {content.formFields.map((field) => (
             <Input
               key={field.name}
@@ -59,7 +62,7 @@ export function ContactCentered({ content, sectionId }: ContactCenteredProps) {
             data-ohw-role="button"
             data-ohw-drag-disabled="true"
           >
-            {content.submitLabel}
+            <OhwSlot k="contact-submit-label">{content.submitLabel}</OhwSlot>
           </Button>
         </form>
       </Container>
