@@ -39,6 +39,10 @@ export const RESERVED_ATTRS = [
   'data-ohw-section-block-flow',
   'data-ohw-section-block-schedule',
   'data-ohw-section-block-embed',
+  'data-ohw-section-block-cell',
+  'data-ohw-section-block-lone',
+  // Dividers added from the panel or drawn in AI sections, selectable like a block.
+  'data-ohw-divider',
   'data-ohw-embed-block',
   'data-ohw-embed-key',
   'data-ohw-embed-empty',
