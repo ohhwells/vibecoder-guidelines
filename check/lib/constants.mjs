@@ -31,6 +31,23 @@ export const RESERVED_ATTRS = [
   'data-ohw-item-clone',
   'data-ohw-item-removed',
   'data-ohw-item-surface',
+  // Blocks added from the block panel (section-blocks.ts).
+  'data-ohw-section-blocks',
+  'data-ohw-section-block',
+  'data-ohw-section-block-buttons',
+  'data-ohw-section-block-sources',
+  'data-ohw-section-block-flow',
+  'data-ohw-section-block-schedule',
+  'data-ohw-section-block-embed',
+  'data-ohw-section-block-cell',
+  'data-ohw-section-block-lone',
+  // Dividers added from the panel or drawn in AI sections, selectable like a block.
+  'data-ohw-divider',
+  'data-ohw-embed-block',
+  'data-ohw-embed-key',
+  'data-ohw-embed-empty',
+  // The slot the block inserter opens in the page while the panel picks a block.
+  'data-ohw-block-slot',
 ]
 
 /** Bridge-written attribute families — reserved by prefix (section-styles.ts, form-fields.ts, forms.ts). */
