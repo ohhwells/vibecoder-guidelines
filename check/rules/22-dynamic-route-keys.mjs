@@ -1,4 +1,4 @@
-import {attrExpr} from '../lib/scan.mjs'
+import {attrExpr, attrValue} from '../lib/scan.mjs'
 
 export const rule = 22
 export const title = 'Keys and section ids in dynamic routes interpolate the route param'
@@ -15,7 +15,9 @@ export function check(ctx, report) {
     const dynParam = dynSeg[1].replace(/^\.\.\./, '')
 
     for (const tag of ctx.tagsFor(file)) {
-      for (const name of ['data-ohw-key', 'data-ohw-href-key', 'data-ohw-section', 'ohwKey', 'sectionId']) {
+      // The server-render props repeat the data-ohw key; judge them only when that key is absent.
+      const slotProps = [attrValue(tag.attrs, 'data-ohw-href-key') === null && 'ohwHrefKey', tag.name === 'OhwSlot' && 'k'].filter(Boolean)
+      for (const name of ['data-ohw-key', 'data-ohw-href-key', 'data-ohw-section', 'ohwKey', 'sectionId', ...slotProps]) {
         const literal = new RegExp(`(^|\\s)${name}="([^"]*)"`).exec(tag.attrs)
         if (literal) {
           report('error', `\`${name}="${literal[2]}"\` in a dynamic route — every [${dynParam}] page shares this stored value; interpolate the ${dynParam}`, file, tag.line)

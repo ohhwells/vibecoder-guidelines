@@ -29,7 +29,7 @@ npm run build      # must pass before publishing
 npm run lint       # next lint
 ```
 
-Expected noise in `npm run build` that is not yours to fix: a `metadataBase property in metadata export is not set` warning per page (the site URL is injected at publish time) and, on Node 22, a `punycode` deprecation notice.
+Expected noise in `npm run build` that is not yours to fix: a `metadataBase property in metadata export is not set` warning per page (the site URL comes from the host serving the site) and, on Node 22, a `punycode` deprecation notice. Pages show up as dynamic (`ƒ`) in the build output, because each request is rendered with that site's published content.
 
 ## 3. Environment variables
 
@@ -42,12 +42,19 @@ NEXT_PUBLIC_SITE_URL=          # canonical URL for SEO only
 
 - If `NEXT_PUBLIC_FLOWOPS_API_URL` is unset, the bridge **silently falls back to the staging backend**. Always set it.
 - Both are set automatically when the template is published. Never commit `.env`; the publish zip excludes `.env*` anyway.
+- To preview a real site's published content locally, open `http://localhost:3000/?subdomain=<subdomain>`. Add `OHW_SITE_CONTENT_NO_STORE=1` to `.env.local` to skip the one-minute content cache while debugging. Never set it on a deployed site.
+- Deployed sites also need `OHW_REVALIDATE_SECRET`, a server-only secret shared with the backend. After each publish the backend calls `/api/revalidate` with it, so visitors see the change at once. Without it, or with a wrong value, publishing in the editor reports that the live site could not be refreshed. You do not need it for local work and must never put it in the template. If a newly published template hits that error, ask the OhhWells team to set it on the hosting project.
 
 ## 4. What the starter already wires (keep it)
 
 These pieces are the contract with the editor. Do not remove or restructure them:
 
-- `src/app/layout.tsx` — `import '@ohhwells/bridge/styles'`, `<Suspense><OhhwellsBridge /></Suspense>`, the `#ohw-loader` first-paint loader with its inline subdomain script, and `BrandProvider` wrapping the page.
+- `src/app/layout.tsx` — `import '@ohhwells/bridge/styles'`, `generateMetadata` through `generateSiteMetadata`, `<OhwSiteHead />` in `<head>`, and `<OhhwellsSiteShell serverRendered>` wrapping the page with `BrandProvider` inside it. The shell fetches the site's published content on the server and mounts the bridge itself, so there is no separate `<OhhwellsBridge />` or `#ohw-loader`.
+- `next.config.mjs` — `transpilePackages: ['@ohhwells/bridge']`. The `@ohhwells/bridge/site` entry ships as source and Next has to compile it.
+- `src/app/api/revalidate/route.ts` — `export const POST = siteContentRevalidatePost`. It clears one site's cached content after a publish.
+- `src/app/sitemap.ts`, `src/app/robots.ts` and each page's `generateMetadata` — built with `siteSitemap`, `siteRobots` and `generateSiteMetadata`, so search engines see the site's own pages, title and domain. Add every new page's path to the list in `sitemap.ts`.
+- `src/middleware.ts` and `src/app/[...page]/page.tsx` — serve pages the owner added, renamed or deleted, and tell the shell which site to render.
+- The `OhwSlot`, `OhwImage`, `OhwBg`, `OhwLink` and `OhwSections` components and the `useOhw*` hooks in the pages, sections and chrome. They put published content into the server HTML. Use them in everything new you write; see "Server rendering" in [2-CONVENTIONS.md](2-CONVENTIONS.md#server-rendering).
 - `src/components/layout/BrandProvider.tsx` — emits every brand colour as `--brand-<key>: var(--ohw-brand-<role>, <default>)` plus the `--color-*` / `--font-*` / `--radius` tokens the bridge's widgets and generated sections read.
 - `src/lib/fonts.ts` — loads the Google fonts with `next/font`. `content/brand.ts` only **names** the families; to change fonts, change both files, or the new family never loads.
 - `src/components/layout/Navbar.tsx`, `MobileMenu.tsx`, `Footer/` — header and footer chrome with the `data-ohw-nav-*` / `data-ohw-footer-*` hooks the bridge reads, sections named exactly `navbar` and `footer`, and the logo/wordmark pattern.

@@ -1,5 +1,5 @@
 import {existsSync, readFileSync} from 'node:fs'
-import {join, relative} from 'node:path'
+import {join, relative} from './paths.mjs'
 import {ROOT, walk, latestBridgePin, reachableFiles} from './fs.mjs'
 import {scanTags} from './scan.mjs'
 

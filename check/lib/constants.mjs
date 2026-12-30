@@ -34,7 +34,7 @@ export const RESERVED_ATTRS = [
 ]
 
 /** Bridge-written attribute families — reserved by prefix (section-styles.ts, form-fields.ts, forms.ts). */
-export const RESERVED_ATTR_PREFIXES = ['data-ohw-style-', 'data-ohw-field-', 'data-ohw-form-']
+export const RESERVED_ATTR_PREFIXES = ['data-ohw-style-', 'data-ohw-field-', 'data-ohw-form-', 'data-ohw-ssr']
 
 /**
  * Site-wide chrome. These are deliberately one section across every page — the bridge protects
