@@ -12,6 +12,24 @@ export function scanTags(src) {
     const nameMatch = /^<([A-Za-z][\w.]*)/.exec(src.slice(i, i + 64))
     if (!nameMatch) continue
     let j = i + nameMatch[0].length
+    // `<OhwSections sections={[{id, node: <Hero …/>}]} />` carries the whole page body inside a
+    // prop. Record the wrapper without that body and keep scanning inside it, so its markup is
+    // judged like any other and an apostrophe in its copy cannot derail the attribute scan.
+    if (nameMatch[1] === 'OhwSections') {
+      const body = /^\s*sections=\{\s*\[/.exec(src.slice(j, j + 64))
+      const close = body ? /\]\s*\}([^<>{}]*?)\/?>/.exec(src.slice(j)) : null
+      if (close) {
+        tags.push({
+          name: nameMatch[1],
+          attrs: ` sections={[]}${close[1]}${close[0].endsWith('/>') ? '/' : ''}`,
+          index: i,
+          end: j + close.index + close[0].length - 1,
+          line: src.slice(0, i).split('\n').length,
+        })
+        i = j + body[0].length - 1
+        continue
+      }
+    }
     let depth = 0
     let quote = null
     while (j < src.length) {
@@ -96,6 +114,21 @@ export function attrValue(attrs, name) {
   if (new RegExp(`${name}=\\{`).test(attrs)) return '{expr}'
   if (new RegExp(`(^|\\s)${name}(\\s|$|=)`).test(attrs)) return ''
   return null
+}
+
+/**
+ * Whether a link is a social. `useOhwSocials` hands out ready-made keys (`s.hrefKey`), so the
+ * word "social" that used to sit in the href-key literal is often gone from the tag. A link with
+ * a computed key inside a `data-ohw-socials-row` is a social too.
+ */
+export function isSocialLink(src, tags, tag) {
+  if (/social/i.test(tag.attrs)) return true
+  if (attrExpr(tag.attrs, 'data-ohw-href-key') === null) return false
+  return tags.some((row) => {
+    if (row.index >= tag.index || attrValue(row.attrs, 'data-ohw-socials-row') === null) return false
+    const inner = elementInner(src, row, {exact: true})
+    return inner !== null && tag.index <= row.end + inner.length
+  })
 }
 
 export const isKebab = (s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)

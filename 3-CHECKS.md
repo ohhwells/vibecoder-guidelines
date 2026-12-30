@@ -22,7 +22,7 @@ Static audit of a template's source against the rules in [2-CONVENTIONS.md](2-CO
 ### What it scans
 
 - Run from inside a template folder (one with `src/` and `package.json`), it checks that template. Run from a folder that contains template folders, it checks all of them, or the ones you name. `OHW_TEMPLATES_ROOT=/path/to/folder` overrides both. Anywhere else it prints a hint and exits 1.
-- It reads `src/**/*.tsx|jsx` for markup, `src/**/*.css` and `src/**/*.ts` for tokens, `src/app/**/page.tsx` and `src/app/layout.tsx` for page-level rules, plus `package.json` and `.env.example`. Duplicate-key checks are limited to files reachable by import from `src/app`, so dead components cannot produce false duplicates.
+- It reads `src/**/*.tsx|jsx` for markup, `src/**/*.css` and `src/**/*.ts` for tokens, `src/app/**/page.tsx` and `src/app/layout.tsx` for page-level rules, plus `package.json`, `next.config.*`, `src/app/api/revalidate/route.ts` and `.env.example`. Markup passed inside the `sections` prop of `<OhwSections>` is scanned like any other. Duplicate-key checks are limited to files reachable by import from `src/app`, so dead components cannot produce false duplicates.
 - Rule 20 compares your `@ohhwells/bridge` pin with other template folders next to yours. With no siblings it has nothing to compare and stays quiet; keep the pin at the version the team names.
 
 ### CLI

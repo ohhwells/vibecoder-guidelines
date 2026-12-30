@@ -8,7 +8,7 @@ export function check(ctx, report) {
     if (!isChromeFile(ctx.rel(file))) continue
     for (const tag of ctx.tagsFor(file)) {
       // Without an href key the AI cannot see or rewire that link, and it cannot be reordered.
-      if (tag.name !== 'Link' && tag.name !== 'a') continue
+      if (tag.name !== 'Link' && tag.name !== 'a' && tag.name !== 'OhwLink') continue
       const role = attrValue(tag.attrs, 'data-ohw-role')
       const hasHref = attrValue(tag.attrs, 'data-ohw-href-key') !== null
       const isLogo = role === 'logo' || /aria-label/.test(tag.attrs) === false && /logo/i.test(tag.attrs)

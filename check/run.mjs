@@ -25,7 +25,7 @@
  * rules/ and it runs — nothing to register.
  */
 import {readdirSync} from 'node:fs'
-import {relative} from 'node:path'
+import {relative} from './lib/paths.mjs'
 import {pathToFileURL} from 'node:url'
 import {listTemplates, ROOT} from './lib/fs.mjs'
 import {buildContext} from './lib/context.mjs'
