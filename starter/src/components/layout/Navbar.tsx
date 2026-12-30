@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { NavCartButton } from "@ohhwells/bridge";
 import type { NavItem, LogoConfig } from "@/types/content";
 import { Wordmark, resolveLogoWordmark } from "@/components/layout/Wordmark";
 import { MobileMenu } from "./MobileMenu";
@@ -116,6 +117,7 @@ export function Navbar({ items, logo, ctaButton }: NavbarProps) {
             </div>
           ))}
 
+          <NavCartButton className="navbar__cart navbar__cart--desktop" />
           {ctaButton && (
             <Link
               href={ctaButton.href}
@@ -131,6 +133,7 @@ export function Navbar({ items, logo, ctaButton }: NavbarProps) {
           )}
         </nav>
 
+        <NavCartButton className="navbar__cart navbar__cart--mobile" />
         <button
           className="navbar__hamburger"
           onClick={() => setMobileOpen(!mobileOpen)}
