@@ -34,11 +34,12 @@
  */
 import {readdirSync, readFileSync, existsSync, appendFileSync, writeFileSync, mkdirSync, unlinkSync} from 'node:fs'
 import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {homedir} from 'node:os'
 import {runChecks} from '../run.mjs'
 import {listTemplates, walk, ROOT} from '../lib/fs.mjs'
 
-const AI_DIR = new URL('.', import.meta.url).pathname
+const AI_DIR = fileURLToPath(new URL('.', import.meta.url))
 // Same directory the deploy CLI keeps its login in (~/.ohhwells/auth.json), same permissions.
 const KEY_DIR = join(homedir(), '.ohhwells')
 const KEY_FILE = join(KEY_DIR, 'ai-review.json')
@@ -342,6 +343,14 @@ const system = [
   'provided. Be precise about files and lines; do not restate deterministic findings as your',
   'own. Output follows the enforced JSON schema: `findings` uses the ai-* rule ids from the',
   'specs, `triage` has exactly one entry per deterministic finding.',
+  '',
+  'Context: server-rendered templates put published content in the HTML with bridge components.',
+  '`<OhwSlot k>` renders text inside an editable, `<OhwImage>` is next/image, `<OhwBg>` a',
+  'background-image div, `<OhwLink>` next/link, and `<OhwSections sections={[{id, node}]}>` or',
+  '`<OhwPage>` the page body. `useOhwNavItems`, `useOhwFooterColumns`, `useOhwLogo`,',
+  '`useOhwSocials` and `ohwItems` return published lists whose `hrefKey`/`labelKey`/`i` produce',
+  'the same keys the template used to spell out. These are expected and keep the data-ohw-*',
+  'attributes; judge them as you would the plain elements.',
   '',
   ruleSpecs,
 ].join('\n')

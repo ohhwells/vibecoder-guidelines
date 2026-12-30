@@ -2,7 +2,7 @@
 
 Rule numbers (e.g. **rule 9**) refer to the checker in `check/rules/`. "Error" fails CI; "warn" is reported but passes. The AI review rule ids (`ai-*`) refer to `check/ai/rules/`.
 
-Contents: [Architecture](#1-architecture) · [Editables](#2-editable-elements) · [Keys](#3-keys) · [Sections](#4-sections) · [Links & roles](#5-links-and-roles) · [Chrome](#6-navbar-and-footer-chrome) · [Socials](#7-socials) · [Brand tokens](#8-brand-and-colour-tokens) · [Forms](#9-forms) · [Maps](#10-maps) · [Carousels](#11-carousels) · [Other modes](#12-video-icons-multi-state-scheduling) · [Blog post cards](#13-blog-post-cards) · [Shop](#14-shop) · [Reserved](#15-reserved-namespace-never-author) · [Plumbing](#16-plumbing) · [Rule index](#17-rule-index)
+Contents: [Architecture](#1-architecture) · [Editables](#2-editable-elements) · [Keys](#3-keys) · [Sections](#4-sections) · [Links & roles](#5-links-and-roles) · [Chrome](#6-navbar-and-footer-chrome) · [Socials](#7-socials) · [Brand tokens](#8-brand-and-colour-tokens) · [Forms](#9-forms) · [Maps](#10-maps) · [Carousels](#11-carousels) · [Other modes](#12-video-icons-multi-state-scheduling) · [Blog post cards](#13-blog-post-cards) · [Reserved](#14-reserved-namespace-never-author) · [Plumbing](#15-plumbing) · [Rule index](#16-rule-index)
 
 ---
 
@@ -28,6 +28,8 @@ Both attributes on the **same element** (**rule 1**, error; a key applied throug
 ```tsx
 <h1 data-ohw-editable="text" data-ohw-key="hero-headline" data-ohw-max-length="80">{content.headline}</h1>
 ```
+
+The examples in §2–§13 show the attributes alone. In a server-rendered template, wrap the content in the matching `Ohw*` component as well ([Server rendering](#server-rendering)).
 
 Modes the bridge understands (**rule 3**: anything else is an error and is coerced to rich text at runtime):
 
@@ -63,7 +65,7 @@ Guidance:
 - **Rule 2 only compares literal keys.** A computed key (`` `${sectionId}-title` ``) is skipped as "unique by construction". That is true only if you make it true: the checker cannot tell you that a section component with **literal** keys (`services-item-${i}-title`) rendered on two pages puts both placements on one stored value.
 - **A section component placed on more than one page** therefore has to choose: derive every key (and `ohwKey`) from the `sectionId` prop (`` `${sectionId}-item-${i}-title` ``) so each placement is edited independently, or keep literal keys only when both placements are meant to be the same content. Decide it; do not inherit it. `{section}` in the scheme above means the placement id in the first case and the section type in the second.
 - **Stable forever.** Renaming a key, href-key or section id orphans every saved owner edit under the old name and the live site reverts to template defaults for it. Treat any rename as a data-loss event. (`ai-key-rename-data-loss`, warn.)
-- **Dynamic routes** (**rule 22**, error): a file under `[slug]/` renders once per URL but content is stored per key. Every `data-ohw-key`, `data-ohw-href-key`, `data-ohw-section`, `ohwKey` and `sectionId` in such a file must be an expression that mentions the route param (`team-bio-${member.slug}-name`). A literal or an index-only key (`${i}`) is one shared value across every page of the route. Shared components used by dynamic pages must derive their keys from the `sectionId` prop rather than hardcoding a prefix.
+- **Dynamic routes** (**rule 22**, error): a file under `[slug]/` renders once per URL but content is stored per key. Every `data-ohw-key`, `data-ohw-href-key`, `data-ohw-section`, `ohwKey`, `sectionId`, `ohwHrefKey` and `<OhwSlot k>` in such a file must be an expression that mentions the route param (`team-bio-${member.slug}-name`). A literal or an index-only key (`${i}`) is one shared value across every page of the route. Shared components used by dynamic pages must derive their keys from the `sectionId` prop rather than hardcoding a prefix.
 - Never author keys starting with `__ohw_` (**rule 17**, error).
 
 ---
@@ -97,7 +99,7 @@ Destination on the anchor, label on an inner span, label mode **`text`**:
 </Link>
 ```
 
-- A `plain` label under an href-keyed link is an error (**rule 6**): the bridge only recognises a link as a nav item when its label is `text`. Logo roots and social links are exempt (they carry no text label).
+- A `plain` label under an href-keyed link is an error (**rule 6**): the bridge only recognises a link as a nav item when its label is `text`. Logo roots and social links are exempt (they carry no text label). The checker counts a link as social when its attributes mention "social" or it has a computed key inside `data-ohw-socials-row`.
 - **Tag every nav and footer menu item**, not just the CTA (**rule 7**, warn, chrome files): a link without `data-ohw-href-key` cannot be seen or rewired by the AI and cannot be reordered. Pure `href="#…"` anchors, logos and socials are exempt.
 - Two classes of link, decided by what the element is:
   - **Reorderable items** — nav menu links, footer column links (inside `data-ohw-footer-col`), socials. Href-key only, **no role**; a role would break reorder.
@@ -262,39 +264,127 @@ A card that previews a post (a blog, insights or articles item) is **not its own
 
 ---
 
-## 14. Shop
-
-The Shop pages are built once, in the bridge, and every template shows them in its own look. A template does not design or build a shop. It adds two small routes, which the starter already ships:
-
-- `src/app/shop/page.tsx` renders `<ShopPage title="Shop" intro="…" />` from `@ohhwells/bridge`. Export `metadata` through `buildMetadata` with `path: '/shop'`.
-- `src/app/shop/[slug]/page.tsx` renders `<ProductPage slug={params.slug} />`, with `generateMetadata` building the title from the slug (the product itself loads in the browser).
-
-Copy both files from the starter as they are (**rule 27**, warn). How they work, so you don't fight them:
-
-- **Products come from the site, not the template.** The owner adds them in the editor's Shop panel. Never put products, prices or a cart in `src/content/`.
-- **The look comes from your brand tokens (§8).** The shop reads `--brand-text`, `--brand-primary`, `--brand-background`, `--brand-surface`, `--brand-border`, `--brand-font-heading`, `--brand-font-body`, falling back to `--color-*`, `--font-display`/`--font-heading` and `--radius-*`. Its buttons carry `btn btn--primary`, so a template `.btn--primary` style and the owner's Brand button settings apply. Its own rules have zero specificity: style them from your CSS if you must, never with `!important`.
-- **The shop has no hero.** Shop and product pages open on the page background. If your navbar overlays a dark hero with light text, give it its dark-text (or solid) style on `/shop` and `/shop/*`, or it disappears there.
-- **The nav carries the cart.** Render `<NavCartButton />` from `@ohhwells/bridge` twice in the navbar: in the desktop actions just before the CTA, and next to the hamburger outside the mobile menu (class `navbar__cart navbar__cart--desktop` / `--mobile`, shown and hidden at your hamburger breakpoint). It shows the item count, opens the cart drawer on any page, and hides itself on sites with no products. It takes the nav's text colour; style it from your CSS, never restyle its internals. Checkout lives at `/shop/checkout`, served by your `shop/[slug]` route, so don't add a `checkout` page.
-- **The shop's title and intro are editable** (`shop-title`, `shop-intro`). Don't reuse those keys elsewhere (rule 2).
-- **Don't build a shop page of your own** next to these routes. A template with a genuinely custom shop keeps it, and then must not also copy the starter routes.
-
----
-
-## 15. Reserved namespace — never author
+## 14. Reserved namespace — never author
 
 **Rule 17** (error) flags all of these:
 
 - Keys starting with `__ohw_`.
 - Attributes: `data-ohw-instance`, `data-ohw-section-removed`, `data-ohw-ai-generated`, `data-ohw-ai-removed`, `data-ohw-ai-replaced-by`, `data-ohw-ai-template-hidden`, `data-ai-section`, `data-ohw-card`, `data-ohw-section-container`, `data-ohw-selected`, `data-ohw-hovered`, `data-ohw-editing`, `data-ohw-social-item`, `data-ohw-placeholder-edit`, `data-ohw-empty-label`, `data-ohw-can-drag`, `data-ohw-item-dragging`, `data-ohw-footer-press-drag`, `data-ohw-item`, `data-ohw-item-clone`, `data-ohw-item-removed`, `data-ohw-item-surface`.
-- Whole families by prefix: `data-ohw-style-*`, `data-ohw-field-*`, `data-ohw-form-*`.
+- Whole families by prefix: `data-ohw-style-*`, `data-ohw-field-*`, `data-ohw-form-*`, `data-ohw-ssr*`.
 
 Dual-purpose attributes you **do** author, for their documented purpose only: `data-ohw-socials-row`, `data-ohw-footer-col`, `data-ohw-map-query`, `data-ohw-placeholder` (logo placeholder state, via the Wordmark pattern).
 
 ---
 
-## 16. Plumbing
+## 15. Plumbing
 
-**Rule 18** on `src/app/layout.tsx`: the file exists (error); it loads the bridge styles via `import '@ohhwells/bridge/styles'` or a synced static `ohhwells-bridge.css` link (error); `<OhhwellsBridge />` is wrapped in `<Suspense>` (error); the `#ohw-loader` first-paint loader is present (warn).
+**Rule 18** on `src/app/layout.tsx`: the file exists (error); it loads the bridge styles via `import '@ohhwells/bridge/styles'` or a synced static `ohhwells-bridge.css` link (error); it mounts the bridge one of two ways (error otherwise):
+
+- **Server-rendered** (the starter's way): `<OhhwellsSiteShell>` from `@ohhwells/bridge/site` wraps everything in `<body>`. The shell mounts the bridge and its loader itself, so a second `<OhhwellsBridge />` is an error and no `#ohw-loader` is needed. The rest of this setup is under [Server rendering](#server-rendering).
+- **Client-only** (older templates): `<OhhwellsBridge />` is wrapped in `<Suspense>` (error) and the `#ohw-loader` first-paint loader is present (warn).
+
+### Server rendering
+
+One template deployment serves many sites. `<OhhwellsSiteShell>` fetches the published content of the site being visited and the components below render it into the HTML, so visitors and crawlers get the owner's content on first paint. Inside the editor, and on a site with nothing published, they all fall back to the template's defaults.
+
+They add to the `data-ohw-*` contract and replace none of it. The editor still reads and saves through `data-ohw-key` and `data-ohw-href-key`, so keep every attribute from §2–§7 and give the server-render prop the **same key**. Two different literal keys are an error (**rule 18**).
+
+**Setup** (**rule 18**, checked whenever the layout mounts `<OhhwellsSiteShell>`):
+
+- `next.config.mjs` has `transpilePackages: ['@ohhwells/bridge']` (error). `@ohhwells/bridge/site` ships as source.
+- `src/app/api/revalidate/route.ts` (error if missing). After a publish the backend calls it to drop that site's cached content:
+  ```ts
+  import { siteContentRevalidatePost } from '@ohhwells/bridge/site';
+  export const POST = siteContentRevalidatePost;
+  ```
+- `<OhwSiteHead />` inside `<head>` (warn) renders the owner's Custom Code.
+- `serverRendered` on the shell (warn if absent) drops the loader cover. Set it only once the chrome and sections below are converted. The shell still adds the cover in the editor and for the few edits only the browser can apply.
+- `src/middleware.ts` (rule 25) also passes `?subdomain=` and the editor flag to the shell. Custom middleware must return the response of `sitePagesMiddleware(request)`, or the editor renders published content over the owner's draft.
+
+`@ohhwells/bridge/site` is server-only. Everything else here comes from `@ohhwells/bridge`.
+
+**Content.** Each component takes the template default and shows the published value when there is one:
+
+```tsx
+import { OhwBg, OhwImage, OhwLink, OhwSlot } from '@ohhwells/bridge';
+
+<h1 data-ohw-editable="text" data-ohw-key="hero-headline">
+  <OhwSlot k="hero-headline">{content.headline}</OhwSlot>
+</h1>
+
+<OhwImage ohwKey="hero-image" src={content.imageUrl} alt="" fill data-ohw-editable="image" data-ohw-key="hero-image" />
+
+<OhwBg ohwKey="about-image" src={content.imageUrl} data-ohw-editable="bg-image" data-ohw-key="about-image" />
+
+<OhwLink ohwHrefKey="hero-cta-href" href={content.ctaHref} data-ohw-href-key="hero-cta-href" data-ohw-role="button" data-ohw-drag-disabled="true">
+  <span data-ohw-editable="text" data-ohw-key="hero-cta-label"><OhwSlot k="hero-cta-label">{content.ctaLabel}</OhwSlot></span>
+</OhwLink>
+```
+
+- `OhwSlot` goes directly inside a `text` or `plain` editable and wraps all of its content, mapped paragraphs included. It renders saved formatting as HTML.
+- `OhwImage` takes `next/image` props and serves uploaded photos unoptimized. `OhwBg` renders a `<div>`. `OhwLink` takes `next/link` props.
+- For anything else (a plain `<img>` or `<a>`, a background on a `<section>`), read the value with `useServerSlot(key, fallback)` in a `'use client'` component. Use that for placeholder hrefs `next/link` rejects.
+- `video`, `icon`, `map` and `form` editables have no slot component. Leave them as they are and the bridge applies them in the browser.
+
+**Sections.** A page lists its body sections so generated, reordered, duplicated and removed sections are in the HTML. Each `id` is the section's `data-ohw-section`:
+
+```tsx
+<OhwSections
+  sections={[
+    { id: 'home-hero', node: <Hero sectionId="home-hero" content={homeContent.hero.content} /> },
+    { id: 'home-about', node: <About sectionId="home-about" content={homeContent.about.content} /> },
+  ]}
+/>
+```
+
+`<OhwPage>` from `@ohhwells/bridge/site` does the same for a server component whose direct children carry `sectionId` or `data-ohw-section`. Navbar and footer stay outside both.
+
+**Repeated items.** Map the published list and keep building keys from `i`. `group` is the key prefix before the item number. The last argument is the number of the first item: omit it for `${i + 1}` keys, pass `0` for `${i}` keys.
+
+```tsx
+import { ohwItems } from '@ohhwells/bridge/site';
+
+const items = await ohwItems(sectionId, 'services-item', content.items, 0);
+{items.map(({ item, i }) => (
+  <div key={i} className="card">
+    <h3 data-ohw-editable="plain" data-ohw-key={`services-item-${i}-title`}>
+      <OhwSlot k={`services-item-${i}-title`}>{item.title}</OhwSlot>
+    </h3>
+  </div>
+))}
+```
+
+In a `'use client'` component use the hook from `@ohhwells/bridge`: `const list = useOhwItemLists(sectionId)` and then `list('services-item', content.items, 0)`.
+
+**Chrome and socials.** These hooks need `'use client'` and return the published order, additions and removals. Render from what they return and use the keys they give you; never rebuild keys from the map index.
+
+| Hook | Returns |
+|---|---|
+| `useOhwNavItems(items)` | `{ index, href, label, hrefKey, labelKey, children }[]` with `nav-${index}-*` keys |
+| `useOhwFooterColumns(columns)` | `{ col, heading, headingKey, headingHidden, links }[]`; each link has `href`, `label`, `hrefKey`, `labelKey` |
+| `useOhwLogo({ text, image, isPlaceholder })` | `{ text, alt, isPlaceholder, navImage, footerImage, href }` |
+| `useOhwSocials('footer-social', socials)` | `{ items, display }`; each item has `keyBase`, `hrefKey`, `labelKey`, `platform`, `url`, `glyph` |
+
+The hooks assume the standard key names in §6. Keep social links inside `data-ohw-socials-row`: that is how the checker recognises them when the key is `item.hrefKey`. Copy the icon/text display handling (`socialsRowAttrs`, `socialItemStyle`) from the starter's `FooterMinimal.tsx`.
+
+**SEO.** Replace each static `export const metadata` with `generateMetadata` (warn if `generateSiteMetadata` is never used). On a published site the title, description, image and favicon come from the owner's settings and content, and the canonical URL from the host serving the site.
+
+```tsx
+import { generateSiteMetadata } from '@ohhwells/bridge/site';
+
+export function generateMetadata() {
+  return generateSiteMetadata(buildMetadata({ title: 'Home', description: '…' }), {
+    path: '/',
+    sections: [{ id: 'home-hero', keyPrefix: 'hero' }, 'home-about'],
+  });
+}
+```
+
+- `sections` lists the page's sections in order. The first visible one supplies the description and image when the owner set none. Add `keyPrefix` when its keys do not start with the section id.
+- In the root layout pass no `path` and no canonical, or it leaks into every page.
+- Keep URLs in `buildMetadata` relative.
+- `src/app/[...page]/page.tsx` returns `generateCatchAllMetadata(params.page ?? [])`.
+- `src/app/sitemap.ts` returns `siteSitemap(['/', '/about', …])` and `src/app/robots.ts` returns `siteRobots()`.
 
 **Rule 19**: `.env.example` exists and mentions `NEXT_PUBLIC_FLOWOPS_API_URL` (warn).
 
@@ -312,7 +402,7 @@ Dual-purpose attributes you **do** author, for their documented purpose only: `d
 
 ---
 
-## 17. Rule index
+## 16. Rule index
 
 | # | Checks | Level |
 |---|---|---|
@@ -320,7 +410,7 @@ Dual-purpose attributes you **do** author, for their documented purpose only: `d
 | 2 | Duplicate `data-ohw-key` across reachable files; non-kebab key | error / warn |
 | 3 | Unknown editable mode; `map` without `data-ohw-map-query` | error |
 | 4 | `text`/`plain` editable wrapping another editable | error |
-| 5 | `<img>`/`<Image>` with no key (outside an image/bg-image/icon editable) | warn |
+| 5 | `<img>`/`<Image>`/`<OhwImage>` with no key (outside an image/bg-image/icon editable) | warn |
 | 6 | Href-keyed link whose label is `plain` (non-logo, non-social) | error |
 | 7 | Chrome-file link without `data-ohw-href-key` (non-logo, non-`#`, non-social) | warn |
 | 8 | No `button`/`navbar-button` role in the template; no `logo` role; `navbar-button` without `drag-disabled` | error / warn / warn |
@@ -333,16 +423,15 @@ Dual-purpose attributes you **do** author, for their documented purpose only: `d
 | 15 | No element carries the bare `card` class token | warn |
 | 16 | Data input inside a `form` editable without `name` | error |
 | 17 | Bridge-injected attribute or `__ohw_` key authored | error |
-| 18 | Root layout: bridge styles, `<Suspense>` around the bridge, `#ohw-loader` | error / error / warn |
+| 18 | Root layout: bridge styles and a mounted bridge. With `<OhhwellsSiteShell>`: no second bridge, `transpilePackages`, `/api/revalidate`, matching slot keys; `<OhwSiteHead />`, `serverRendered`, `generateSiteMetadata`. Without it: `<Suspense>` around the bridge; `#ohw-loader` | error / warn |
 | 19 | `.env.example` missing or silent on `NEXT_PUBLIC_FLOWOPS_API_URL` | warn |
 | 20 | No `@ohhwells/bridge` dependency; pin behind sibling templates | error / warn |
 | 21 | Map-named key with a non-`map` mode; bracket map placeholder copy | error |
-| 22 | Key/href-key/section/`ohwKey`/`sectionId` in a `[param]` route not interpolating the param | error |
+| 22 | Key/href-key/section/`ohwKey`/`sectionId`/`ohwHrefKey`/`<OhwSlot k>` in a `[param]` route not interpolating the param | error |
 | 23 | Href-keyed link in a non-chrome file with no role (non-social) | error |
 | 24 | Carousel: no `'use client'`, no `{...bind}`, duplicate key / missing slide marker, `.slice` cap, `next/image` without `unoptimized`, incomplete manual container | error / warn |
 | 25 | No `sitePagesMiddleware` in `src/middleware.ts`; no `[...page]` catch-all calling `renderCatchAllPage`; catch-all importing through `@/` | error |
 | 26 | Plain `<img>` outside hero/navbar/header/logo files with no `loading` | warn |
-| 27 | No `src/app/shop/page.tsx`; a `ShopPage` route without a `shop/[slug]` route rendering `ProductPage`, or with no `<NavCartButton />` in the nav (a custom shop is skipped) | warn |
 
 AI review rules (advisory; `warn` or `info`):
 

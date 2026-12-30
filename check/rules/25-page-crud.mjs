@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { join } from '../lib/paths.mjs'
 
 export const rule = 25
 export const title = 'Page CRUD plumbing: sitePagesMiddleware and the renderCatchAllPage catch-all route'

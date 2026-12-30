@@ -1,4 +1,4 @@
-import {attrValue, isChromeFile} from '../lib/scan.mjs'
+import {attrValue, isChromeFile, isSocialLink} from '../lib/scan.mjs'
 
 export const rule = 23
 export const title = 'Fixed links carry role="button" + drag-disabled, not the generic item machinery'
@@ -19,10 +19,12 @@ export function check(ctx, report) {
   for (const file of ctx.tsxFiles) {
     if (isChromeFile(ctx.rel(file))) continue
     for (const tag of ctx.tagsFor(file)) {
-      if (tag.name !== 'a' && tag.name !== 'Link') continue
+      if (tag.name !== 'a' && tag.name !== 'Link' && tag.name !== 'OhwLink') continue
       if (!/data-ohw-href-key/.test(tag.attrs)) continue
       if (attrValue(tag.attrs, 'data-ohw-role') !== null) continue
-      if (/social/i.test(tag.attrs)) continue
+      // A shared Button may hand the role over in a props object spread onto the link.
+      if (/\{\s*\.\.\./.test(tag.attrs) && /['"]data-ohw-role['"]\s*:/.test(ctx.read(file))) continue
+      if (isSocialLink(ctx.read(file), ctx.tagsFor(file), tag)) continue
       report('error', 'href-keyed link without `data-ohw-role` — gets drag/duplicate/delete item machinery; fixed links take `data-ohw-role="button"` + `data-ohw-drag-disabled="true"`', file, tag.line)
     }
   }
